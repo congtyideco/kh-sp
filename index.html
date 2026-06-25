@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IDECO · Admin Phát Popup Gợi Ý SP</title>
+<style>
+  :root{
+    --teal:#0d9488; --indigo:#6366f1; --bg:#f1f5f9; --card:#ffffff;
+    --ink:#0f172a; --sub:#64748b; --line:#e2e8f0; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);
+    min-height:100dvh;padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .wrap{width:100%;max-width:560px;}
+  header{text-align:center;padding:24px 0 12px;}
+  header h1{font-size:20px;margin:0 0 4px;color:var(--teal);}
+  header p{font-size:13px;color:var(--sub);margin:0;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px;margin-top:16px;box-shadow:0 6px 18px rgba(15,23,42,.05);
+  }
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--ink);}
+  label{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--ink);}
+  input,select{
+    width:100%;padding:11px 12px;font-size:15px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink);outline:none;
+  }
+  input:focus,select:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,102,241,.15);}
+  .row{margin-bottom:14px;}
+  .hint{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.5;}
+  button{
+    width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:700;
+    cursor:pointer;font-family:inherit;transition:transform .05s ease,opacity .2s;
+  }
+  button:active{transform:scale(.98);}
+  button:disabled{opacity:.5;cursor:not-allowed;}
+  .btn-main{background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;
+    box-shadow:0 8px 20px rgba(13,148,136,.35);}
+  .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--sub);box-shadow:none;margin-top:10px;}
+  .status{
+    margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.55;
+    background:#f8fafc;border:1px solid var(--line);color:var(--sub);
+  }
+  .status b{color:var(--ink);}
+  .status.ok{background:#f0fdf4;border-color:#bbf7d0;color:#15803d;}
+  .status.ok b{color:#166534;}
+  .status.err{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+  .badge-live{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+    color:#15803d;background:#dcfce7;border:1px solid #bbf7d0;border-radius:100px;padding:3px 10px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:pulse 1.4s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  /* lớp đăng nhập */
+  .lock{
+    position:fixed;inset:0;background:rgba(241,245,249,.96);display:flex;align-items:center;
+    justify-content:center;padding:20px;z-index:50;
+  }
+  .lock .card{max-width:380px;width:100%;margin:0;}
+  .err-msg{color:var(--danger);font-size:13px;margin-top:8px;min-height:18px;}
+  footer{font-size:11px;color:#94a3b8;text-align:center;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<!-- ====== MÀN HÌNH ĐĂNG NHẬP ====== -->
+<div class="lock" id="lock">
+  <div class="card">
+    <h2>🔒 Đăng nhập Admin</h2>
+    <div class="row">
+      <label for="pw">Mật khẩu hệ thống</label>
+      <input id="pw" type="password" placeholder="Nhập mật khẩu..." autocomplete="off">
+      <div class="err-msg" id="pwErr"></div>
+    </div>
+    <button class="btn-main" id="btnLogin">Vào trang quản trị</button>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none;">
+  <header>
+    <h1>📢 Admin Phát Popup Gợi Ý SP</h1>
+    <p>Bấm phát để mọi máy đang mở script bật popup ngay — không cần chờ tới giờ hẹn.</p>
+  </header>
+
+  <div class="card">
+    <h2>Phát thông báo ngay</h2>
+
+    <div class="row">
+      <label for="ttl">Thời lượng hiệu lực (máy vào sau vẫn thấy)</label>
+      <select id="ttl">
+        <option value="0">Chỉ máy đang mở (tức thời)</option>
+        <option value="300000">5 phút</option>
+        <option value="900000" selected>15 phút</option>
+        <option value="1800000">30 phút</option>
+        <option value="3600000">1 giờ</option>
+        <option value="10800000">3 giờ</option>
+      </select>
+      <div class="hint">Trong khoảng thời gian này, máy nào mới mở script cũng sẽ bật popup (mỗi máy chỉ bật 1 lần cho mỗi lần phát).</div>
+    </div>
+
+    <button class="btn-main" id="btnSend">🚀 PHÁT POPUP NGAY</button>
+    <button class="btn-ghost" id="btnClear">Thu hồi lệnh phát (ngừng máy vào sau bật)</button>
+
+    <div class="status" id="status">Đang kết nối Firebase…</div>
+  </div>
+
+  <div class="card">
+    <h2>Lệnh phát gần nhất</h2>
+    <div class="status" id="lastBroadcast">Chưa có lệnh nào.</div>
+  </div>
+
+  <footer>IDECO · qldulieukh · node: popup_goiy_broadcast</footer>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ====== CẤU HÌNH (KHỚP VỚI SCRIPT POPUPMOIDUNG) ======
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCPb-_cScG3ZK_9Y7_Cbpe-_cQ7GqpXNV8",
+    authDomain: "qldulieukh.firebaseapp.com",
+    databaseURL: "https://qldulieukh-default-rtdb.firebaseio.com",
+    projectId: "qldulieukh",
+    storageBucket: "qldulieukh.firebasestorage.app",
+    messagingSenderId: "875989375682",
+    appId: "1:875989375682:web:436e932afc2899b5c5b95b"
+  };
+  var APP_NAME = "idecoAdminPopupGoiYSP";       // app instance riêng, tránh xung đột
+  var BROADCAST_KEY = "popup_goiy_broadcast";   // PHẢI trùng với script
+  var ADMIN_PASSWORD = "ideco#2026";            // mật khẩu hệ thống IDECO
+
+  // ====== TIỆN ÍCH ======
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return n < 10 ? "0"+n : ""+n; }
+  function fmt(ts){
+    var d = new Date(ts);
+    return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+
+           pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+  }
+  function ttlLabel(ttl){
+    ttl = +ttl||0;
+    if (!ttl) return "tức thời (chỉ máy đang mở)";
+    var m = Math.round(ttl/60000);
+    if (m < 60) return m + " phút";
+    return (m/60) + " giờ";
+  }
+  function setStatus(el, msg, type){
+    el.className = "status" + (type ? " "+type : "");
+    el.innerHTML = msg;
+  }
+
+  // ====== ĐĂNG NHẬP ======
+  var authed = false;
+  function tryLogin(){
+    var v = $("pw").value.trim();
+    if (v === ADMIN_PASSWORD){
+      authed = true;
+      $("lock").style.display = "none";
+      $("app").style.display = "block";
+      initFirebase();
+    } else {
+      $("pwErr").textContent = "Mật khẩu không đúng. Vui lòng thử lại.";
+      $("pw").value = "";
+      $("pw").focus();
+    }
+  }
+  $("btnLogin").onclick = tryLogin;
+  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") tryLogin(); });
+
+  // ====== FIREBASE ======
+  var db = null;
+  function initFirebase(){
+    var app;
+    try {
+      app = firebase.apps && firebase.apps.find(function(a){ return a.name === APP_NAME; });
+      if (!app) app = firebase.initializeApp(FIREBASE_CONFIG, APP_NAME);
+    } catch(e){
+      try { app = firebase.app(APP_NAME); } catch(_) { app = firebase.initializeApp(FIREBASE_CONFIG, APP_NAME); }
+    }
+    db = firebase.database(app);
+
+    setStatus($("status"), "✅ Đã kết nối Firebase. Sẵn sàng phát.", "ok");
+
+    // Theo dõi lệnh phát gần nhất (realtime)
+    db.ref(BROADCAST_KEY).on("value", function(snap){
+      if (!snap.exists()){ setStatus($("lastBroadcast"), "Chưa có lệnh nào.", ""); return; }
+      var v = snap.val() || {};
+      if (!v.id){ setStatus($("lastBroadcast"), "Đã thu hồi — không có lệnh hiệu lực.", ""); return; }
+      var ts  = +v.ts || 0;
+      var ttl = +v.ttl || 0;
+      var live = ttl > 0 ? (Date.now() - ts <= ttl) : false;
+      var liveTag = live
+        ? "<span class='badge-live'><span class='dot'></span>Đang hiệu lực</span>"
+        : "<span style='color:#94a3b8'>Đã hết hiệu lực (máy đang mở vẫn nhận lúc phát)</span>";
+      setStatus($("lastBroadcast"),
+        "<b>Phát lúc:</b> " + fmt(ts) + "<br>" +
+        "<b>Hiệu lực:</b> " + ttlLabel(ttl) + "<br>" +
+        "<b>Trạng thái:</b> " + liveTag + "<br>" +
+        "<b>Mã lệnh:</b> " + v.id, "");
+    });
+  }
+
+  // ====== PHÁT POPUP ======
+  function genId(){
+    return "bc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+  }
+  $("btnSend").onclick = function(){
+    if (!authed || !db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
+    var ttl = +$("ttl").value || 0;
+    var payload = { id: genId(), ts: Date.now(), ttl: ttl };
+    $("btnSend").disabled = true;
+    setStatus($("status"), "Đang phát lệnh…", "");
+    db.ref(BROADCAST_KEY).set(payload).then(function(){
+      setStatus($("status"),
+        "✅ <b>Đã phát popup!</b> Mọi máy đang mở script sẽ bật popup ngay. " +
+        "Hiệu lực: <b>" + ttlLabel(ttl) + "</b>.", "ok");
+    }).catch(function(e){
+      setStatus($("status"), "❌ Lỗi khi phát: " + ((e && e.message) || e), "err");
+    }).finally(function(){
+      $("btnSend").disabled = false;
+    });
+  };
+
+  // ====== THU HỒI LỆNH ======
+  $("btnClear").onclick = function(){
+    if (!authed || !db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
+    $("btnClear").disabled = true;
+    db.ref(BROADCAST_KEY).remove().then(function(){
+      setStatus($("status"),
+        "🧹 Đã thu hồi lệnh phát. Máy vào sau sẽ KHÔNG còn tự bật popup từ lệnh cũ. " +
+        "(Máy đã bật trước đó không bị ảnh hưởng.)", "");
+    }).catch(function(e){
+      setStatus($("status"), "❌ Lỗi khi thu hồi: " + ((e && e.message) || e), "err");
+    }).finally(function(){
+      $("btnClear").disabled = false;
+    });
+  };
+
+})();
+</script>
+</body>
+</html>
