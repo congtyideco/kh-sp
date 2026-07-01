@@ -68,20 +68,7 @@
 </head>
 <body>
 
-<!-- ====== MÀN HÌNH ĐĂNG NHẬP ====== -->
-<div class="lock" id="lock">
-  <div class="card">
-    <h2>🔒 Đăng nhập Admin</h2>
-    <div class="row">
-      <label for="pw">Mật khẩu hệ thống</label>
-      <input id="pw" type="password" placeholder="Nhập mật khẩu..." autocomplete="off">
-      <div class="err-msg" id="pwErr"></div>
-    </div>
-    <button class="btn-main" id="btnLogin">Vào trang quản trị</button>
-  </div>
-</div>
-
-<div class="wrap" id="app" style="display:none;">
+<div class="wrap" id="app">
   <header>
     <h1>📢 Admin Phát Popup Gợi Ý SP</h1>
     <p>Bấm phát để mọi máy đang mở script bật popup ngay — không cần chờ tới giờ hẹn.</p>
@@ -135,7 +122,6 @@
   };
   var APP_NAME = "idecoAdminPopupGoiYSP";       // app instance riêng, tránh xung đột
   var BROADCAST_KEY = "popup_goiy_broadcast";   // PHẢI trùng với script
-  var ADMIN_PASSWORD = "ideco#2026";            // mật khẩu hệ thống IDECO
 
   // ====== TIỆN ÍCH ======
   function $(id){ return document.getElementById(id); }
@@ -156,24 +142,6 @@
     el.className = "status" + (type ? " "+type : "");
     el.innerHTML = msg;
   }
-
-  // ====== ĐĂNG NHẬP ======
-  var authed = false;
-  function tryLogin(){
-    var v = $("pw").value.trim();
-    if (v === ADMIN_PASSWORD){
-      authed = true;
-      $("lock").style.display = "none";
-      $("app").style.display = "block";
-      initFirebase();
-    } else {
-      $("pwErr").textContent = "Mật khẩu không đúng. Vui lòng thử lại.";
-      $("pw").value = "";
-      $("pw").focus();
-    }
-  }
-  $("btnLogin").onclick = tryLogin;
-  $("pw").addEventListener("keydown", function(e){ if (e.key === "Enter") tryLogin(); });
 
   // ====== FIREBASE ======
   var db = null;
@@ -213,7 +181,7 @@
     return "bc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
   }
   $("btnSend").onclick = function(){
-    if (!authed || !db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
+    if (!db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
     var ttl = +$("ttl").value || 0;
     var payload = { id: genId(), ts: Date.now(), ttl: ttl };
     $("btnSend").disabled = true;
@@ -231,7 +199,7 @@
 
   // ====== THU HỒI LỆNH ======
   $("btnClear").onclick = function(){
-    if (!authed || !db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
+    if (!db){ setStatus($("status"), "Chưa kết nối được Firebase.", "err"); return; }
     $("btnClear").disabled = true;
     db.ref(BROADCAST_KEY).remove().then(function(){
       setStatus($("status"),
@@ -243,6 +211,9 @@
       $("btnClear").disabled = false;
     });
   };
+
+  // ====== KHỞI ĐỘNG NGAY ======
+  initFirebase();
 
 })();
 </script>
